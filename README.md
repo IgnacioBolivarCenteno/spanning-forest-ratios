@@ -25,8 +25,8 @@ wrote that they did not know whether these two properties hold.
 | | |
 |---|---|
 | Original questions | Conjectures 5.7, 5.8 and 5.10 are proved. So are the two properties of random forests that Martin and Yeo asked about |
-| Not proved | The normalized matching property and the couplings are proved for K_n only. For general graphs the property fails, by an example of Bencs and Csikvári |
-| Proof | Written: [note.pdf](note.pdf), source [note.tex](note.tex), 6 pages. In the note the theorem has the number 1.1 and the consequence the number 1.2 |
+| Not proved | The normalized matching property and the couplings are proved for K_n only. For general graphs the matching property fails, by an example of Bencs and Csikvári, and so do the couplings, by an example of [Shmalo](https://zenodo.org/records/23329433) |
+| Proof | Written: [note.pdf](note.pdf), source [note.tex](note.tex), 7 pages. In the note the theorem has the number 1.1 and the consequence the number 1.2 |
 | Depends on | Nothing beyond standard facts; no computer calculation |
 | Lean | Complete for the three conjectures, in [lean](lean/), with only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The consequence on random forests is not in Lean |
 | Review | No human expert has refereed the proof or the note. Two AI agents (Claude) that had not found the proof checked it line by line and tested it with programs of their own. The first one read an earlier form of the text, without the statement on G(n, p); the second one read the present text. The statements in Lean were compared with the article of Bencs and Csikvári by AI agents (Claude) too |
