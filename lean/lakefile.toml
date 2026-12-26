@@ -1,0 +1,11 @@
+name = "forestRatio"
+defaultTargets = ["ForestRatio"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# The proof; ForestRatio.lean writes the statements out and prints the axioms
+[[lean_lib]]
+name = "ForestRatio"

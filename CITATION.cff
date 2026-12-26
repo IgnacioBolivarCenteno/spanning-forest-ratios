@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this result, please cite the note."
+title: "Spanning forests with a given number of components: the complete graph has the smallest ratios"
+authors:
+  - family-names: "Bolívar Centeno"
+    given-names: "Ignacio"
+date-released: 2026-12-26
+license:
+  - CC-BY-4.0
+  - Apache-2.0
+references:
+  - type: article
+    title: "An inequality for the number of independent sets of matroids with an application to the forest-tree ratio of graphs"
+    authors:
+      - family-names: "Bencs"
+        given-names: "Ferenc"
+      - family-names: "Csikvári"
+        given-names: "Péter"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.18611"
+  - type: article
+    title: "Critical random forests"
+    authors:
+      - family-names: "Martin"
+        given-names: "James B."
+      - family-names: "Yeo"
+        given-names: "Dominic"
+    year: 2018
+    doi: 10.30757/ALEA.v15-35
+    journal: "ALEA, Latin American Journal of Probability and Mathematical Statistics"

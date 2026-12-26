@@ -1,0 +1,283 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[margin=2.3cm,top=1.9cm,bottom=2.1cm,headheight=0pt,headsep=0pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,hypertexnames=false,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=3pt}
+\AtBeginDocument{\abovedisplayskip=6pt plus 2pt minus 3pt \belowdisplayskip=6pt plus 2pt minus 3pt \abovedisplayshortskip=3pt plus 2pt \belowdisplayshortskip=5pt plus 2pt minus 2pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\RF}{\mathsf F}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\sm}{\setminus}
+\title{\vspace{-1.6cm}Spanning forests with a given number of components:\\ the complete graph has the smallest ratios}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-26}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Let $F_s(G)$ be the number of spanning forests of a graph $G$ with $s$ components. We prove that $F_s(G)/F_{s-1}(G)\ge F_s(K_n)/F_{s-1}(K_n)$ for every simple connected graph $G$ on $n$ vertices and $2\le s\le n$, with equality only for $G=K_n$, and that inclusion between the forests of $K_n$ with $s$ and with $s-1$ components has the normalized matching property. These are Conjectures 5.8 and 5.10 of Bencs and Csikv\'ari; their Conjecture 5.7 follows. The proof gives explicit positive weights on the pairs of forests that differ by one edge, with constant sums on both sides. Consequently uniform random forests on $n$ labelled vertices with $0,1,\dots,n-1$ edges can be coupled so that each contains the one before, which answers a question of Martin and Yeo. The three conjectures, but not this consequence, are also proved in the proof assistant Lean.
+\end{abstract}
+
+\section{The questions and the answer}
+A \emph{spanning forest} of a graph $G$ is a set of edges of $G$ without a cycle. It is regarded as a graph on all vertices of $G$, so an isolated vertex is a component. Let $\cF_s(G)$ be the set of spanning forests of $G$ with exactly $s$ components and $F_s(G)=|\cF_s(G)|$. If $G$ has $n$ vertices, these forests have $n-s$ edges, and $F_1(G)=T(G)$ is the number of spanning trees. Graphs are simple: no loops, no parallel edges.
+
+\paragraph{The conjectures.} Bencs and Csikv\'ari \cite[Section 5.6]{BC} state the following, for $2\le s\le n$ and a simple connected graph $G$ on $n$ vertices.
+\begin{itemize}
+\item \emph{Conjecture 5.7:} $F_s(G)/T(G)\ge F_s(K_n)/T(K_n)$, with equality if and only if $G=K_n$.
+\item \emph{Conjecture 5.8:} $F_s(G)/F_{s-1}(G)\ge F_s(K_n)/F_{s-1}(K_n)$, with equality if and only if $G=K_n$.
+\item \emph{Conjecture 5.10:} the bipartite graph $H_{n,s}$ with the sides $\cF_s(K_n)$ and $\cF_{s-1}(K_n)$, in which $\varphi$ and $\psi$ are joined if $\varphi\subset\psi$, has the normalized matching property.
+\end{itemize}
+A bipartite graph with sides $A$, $B$ has this property if $|N(S)|/|B|\ge|S|/|A|$ for every $S\subseteq A$, where $N(S)$ is the set of neighbours of $S$. As they note, it is equivalent that the edges have weights $\ge0$ with sum $1/|A|$ at every element of $A$ and $1/|B|$ at every element of $B$. They prove the inequality of 5.7 and 5.8 for $s=2$ \cite[Lemma 3.9]{BC} and the sum of 5.7 over all $s$ \cite[Theorem 1.2]{BC}: the total number of forests divided by $T(G)$ is smallest for $K_n$. They also explain why 5.10 implies the inequality of 5.8.
+
+\begin{theorem}\label{thm:main}
+Let $2\le s\le n$. There are weights $f(\varphi,\psi)>0$ for the pairs $\varphi\in\cF_s(K_n)$, $\psi\in\cF_{s-1}(K_n)$ with $\varphi\subset\psi$, and numbers $I,O>0$ that depend only on $n$ and $s$, such that
+\begin{equation}\label{eq:flow}
+\sum_{\varphi\subset\psi}f(\varphi,\psi)=I\ \text{ for every }\psi\in\cF_{s-1}(K_n),\qquad
+\sum_{\psi\supset\varphi}f(\varphi,\psi)=O\ \text{ for every }\varphi\in\cF_s(K_n).
+\end{equation}
+Consequently Conjectures 5.7, 5.8 and 5.10 of \cite{BC} are true.
+\end{theorem}
+The weights are given by formulas, \eqref{eq:f} below. We think of $f$ as a flow: every forest $\psi$ sends the amount $I$ down to the forests $\psi\sm e$, and every $\varphi$ receives the amount $O$. Counting the flow twice gives $F_s(K_n)/F_{s-1}(K_n)=I/O$.
+
+\paragraph{Random forests that grow.} Let $\RF(n,m)$ be a uniform random forest on $n$ labelled vertices with $m$ edges, and $\RF(n,p)$ the random graph $G(n,p)$ conditioned to have no cycle. Martin and Yeo \cite[Section 1.4.2]{MY} write that, as far as they know, it is open whether these two families are stochastically increasing in $m$ and in $p$. In Section 6 they repeat that they do not know whether there is a coupling with $\RF(n,m)\subset\RF(n,m+1)$ with probability 1. They construct couplings in the critical window for which the smaller forest is contained in the larger one with high probability. The joint law of a coupling with the inclusion is the same thing as weights on $H_{n,n-m}$ with sums $1/|A|$ and $1/|B|$. So their question for $\RF(n,m)$, for all $0\le m\le n-2$, is equivalent to Conjecture 5.10 for all $2\le s\le n$.
+
+\begin{corollary}\label{cor:chain}
+(a) For every $n$ there is a random sequence $\varphi_0\subset\varphi_1\subset\dots\subset\varphi_{n-1}$ of forests of $K_n$, in which each $\varphi_{m+1}$ has one edge more than $\varphi_m$, such that $\varphi_m$ is distributed as $\RF(n,m)$ for every $m$.\\
+(b) For $0<p<p'<1$ there is a coupling with $\RF(n,p)\subseteq\RF(n,p')$.\\
+(c) If no member of a set $\mathcal A$ of forests of $K_n$ contains another one, then $\sum_{s=1}^n|\mathcal A\cap\cF_s(K_n)|/F_s(K_n)\le1$.
+\end{corollary}
+Parts (a) and (b) answer the question of Martin and Yeo for the two families; (b) follows from (a) by a standard comparison of the numbers of edges. Part (c) is the LYM inequality for the forests of $K_n$. By \cite[Section 5.6]{BC} it is equivalent to Conjecture 5.10 for all $s$, and it fails for some other graphs.
+
+\paragraph{What is not proved.} The normalized matching property and the couplings are proved for $K_n$ only; for general graphs the property fails, by the example in \cite{BC}. The random forest $\RF(n,p)$ is the arboreal gas on $K_n$. Halberstam and Hutchcroft \cite[Section 1]{HH} describe it as open whether the arboreal gas is stochastically monotone in its parameter; part (b) proves this monotonicity for $K_n$, and we do not address other graphs.
+
+\paragraph{Earlier work.} For \emph{rooted} forests of $K_n$, that is, with a factor equal to the product of the sizes of the components, Le Jan \cite[Corollary 4.1]{LeJan} has a monotone coupling, by independent deletion of edges; this does not give the case without roots. Easo \cite[Corollary 1.2]{Easo} has a monotone coupling for the wired arboreal gas on regular trees. We did not find an earlier answer to the three conjectures or to the question of Martin and Yeo (search of 2026-12-26 in arXiv, zbMATH, OpenAlex, Semantic Scholar, DataCite, Zenodo and on the web). The search has limits. Google Scholar could not be used. Of the papers listed as citing \cite{MY} we read the titles, and we searched the text of only a few. We read \cite{MY} in its arXiv version 2 and did not compare it with the printed one.
+
+\paragraph{Plan.} Section \ref{sec:tree} treats $s=2$: weights on the edges of one tree. Section \ref{sec:sizes} finds, for general $s$, two factors that depend only on the sizes of the other components. Section \ref{sec:end} puts them together.
+
+\section{One tree}\label{sec:tree}
+\begin{proposition}\label{prop:root}
+For every tree $T$ on a finite vertex set, every vertex $r$ of $T$ and every edge $e$ of $T$ there is a number $w_r(T,e)>0$ such that the following holds. If $T$ has $m$ vertices, then
+\begin{equation}\tag{S$'$}\label{eq:Sp}
+\sum_{e\in T}w_r(T,e)=\frac{m(m-1)}2 .
+\end{equation}
+If $A$ and $B$ are disjoint trees with vertex sets $V(A)\ni r$ and $V(B)$, then
+\begin{equation}\tag{D$'$}\label{eq:Dp}
+\sum_{u\in V(A)}\ \sum_{v\in V(B)}w_r(A\cup B\cup\{uv\},\,uv)=|V(A)|^2 .
+\end{equation}
+\end{proposition}
+We define $w_r$ by recursion on the size of the tree. Let $m\ge2$ and $M=m-1$, and let $Z$ be a random variable with the exponential distribution of mean $1/M$, so $\E Z^k=k!/M^k$. For a polynomial $P$ and a number $b$ put $p=\E P(Z)$, $q=\E ZP(Z)$ and
+\begin{equation}\label{eq:ktx}
+\kappa=\frac{m^2}M\,q,\qquad \tau=-\frac12+\frac mM\Bigl(p-\frac{bq}2\Bigr),\qquad x=\frac{b-1}2-\frac mM(b-1)p+\frac{mbq}2 .
+\end{equation}
+Let the neighbours of $r$ in $T$ be $v_1,\dots,v_d$, let $T_i$ be the component of $T-r$ that contains $v_i$, a \emph{branch}, and let $b_i$ be its number of vertices, so $b_1+\dots+b_d=M$. Take $b=b_i$ and $P(t)=\prod_{j\ne i}(1+b_jt)$ in \eqref{eq:ktx}, write $\kappa_i,\tau_i,x_i$ for the results, and define
+\begin{equation}\label{eq:rec}
+w_r(T,rv_i)=x_i,\qquad w_r(T,e)=\kappa_i\,w_{v_i}(T_i,e)+\tau_i\quad\text{for }e\in T_i .
+\end{equation}
+
+\begin{lemma}\label{lem:exp}
+Let $\ell_1,\dots,\ell_d>0$ be numbers, $P(t)=\prod_i(1+\ell_it)$, $P_i(t)=P(t)/(1+\ell_it)$, and $p=\E P(Z)$, $q=\E ZP(Z)$, $p_i=\E P_i(Z)$, $q_i=\E ZP_i(Z)$. Then
+\begin{gather}
+\ell_iq_i=p-p_i,\qquad \sum_i\ell_ip_i=M(p-1),\label{eq:e1}\\
+\sum_i\ell_iq_i=Mq-p,\qquad \sum_i\ell_i^2q_i=p\sum_i\ell_i-M(p-1).\label{eq:e2}
+\end{gather}
+\end{lemma}
+\begin{proof}
+The formula $\ell_iq_i=p-p_i$ is $P=P_i+\ell_itP_i$. Integration by parts gives $\E g'(Z)=M(\E g(Z)-g(0))$ for every polynomial $g$. For $g=P$, with $P'=\sum_i\ell_iP_i$, this is the second formula. For $g=tP$ it is $p+\sum_i\ell_iq_i=Mq$. The last one follows from the first two.
+\end{proof}
+
+\begin{lemma}\label{lem:pos}
+Let $\ell_i>0$, $b>0$ and $b+\sum_i\ell_i=M$. With $P(t)=\prod_i(1+\ell_it)$ and $b$ in \eqref{eq:ktx} we have $\kappa>0$, $\tau\ge\frac1{2M}$ and $x\ge\frac1M$.
+\end{lemma}
+\begin{proof}
+Clearly $q>0$ and $p\ge P(0)=1$. For $t\ge0$ we have $P'(t)=\sum_i\ell_iP_i(t)\le(M-b)P(t)$, so \eqref{eq:e2} gives $Mq-p\le(M-b)q$, that is, $bq\le p$. Hence $\tau\ge-\frac12+\frac m{2M}p\ge\frac12(\frac mM-1)=\frac1{2M}$.
+
+If $P=\sum_ke_kt^k$, then $tP'-P+1=\sum_{k\ge2}(k-1)e_kt^k$ is nonnegative for $t\ge0$. By \eqref{eq:e2} its mean is $Mq-2p+1$, so $Mq\ge2p-1$, and
+\[
+x\ \ge\ \frac{b-1}2+\frac mM\Bigl((1-b)p+\frac b2(2p-1)\Bigr)=\frac{b-1}2+\frac mM\Bigl(p-\frac b2\Bigr)\ \ge\ \frac{b-1}2+\frac mM\Bigl(1-\frac b2\Bigr)=\frac{M+2-b}{2M}\ \ge\ \frac1M .
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition \ref{prop:root}]
+Lemma \ref{lem:pos}, with the sizes of the other branches as $\ell_i$, and induction on $m$ give $w_r(T,e)>0$.
+
+\emph{Proof of \eqref{eq:Sp}.} For $m=1$ both sides are 0. Let $m\ge2$ and let \eqref{eq:Sp} hold for smaller trees. Let $p_i,q_i$ be as in Lemma \ref{lem:exp} for $\ell_i=b_i$. The tree $T_i$ has $b_i-1$ edges, so the edges of $T_i$ together with $rv_i$ contribute
+\begin{equation}\tag{S}\label{eq:S}
+x_i+\kappa_i\frac{b_i(b_i-1)}2+\tau_i(b_i-1)=\frac{mb_iq_i}2\Bigl(1+\frac{m(b_i-1)}M-\frac{b_i-1}M\Bigr)=\frac m2\,b_i^2q_i .
+\end{equation}
+Since $\sum_ib_i=M$, the last formula of \eqref{eq:e2} gives $\sum_ib_i^2q_i=pM-M(p-1)=M$. So the sum over $i$ is $mM/2$.
+
+\emph{Proof of \eqref{eq:Dp}.} Let $a=|V(A)|$, $b=|V(B)|$, and let $m=a+b$ be the number of vertices of $A\cup B\cup\{uv\}$, so $M=a+b-1$. We use induction on $m$. Let $a_1,\dots,a_d$ be the sizes of the branches $A_i$ of $A$ at $r$, with roots $v_i$, and let $p,q,p_i,q_i$ be as in Lemma \ref{lem:exp} for $\ell_i=a_i$. There are two kinds of terms.
+
+If $u=r$, then in the new tree $B$ is a branch of size $b$ at $r$, and the other branches are $A_1,\dots,A_d$. For each of the $b$ vertices $v$ the new edge has the weight $x$ of \eqref{eq:ktx}, with this $b$ and $P(t)=\prod_i(1+a_it)$.
+
+If $u\in A_i$, then the branch at $v_i$ is $A_i\cup B\cup\{uv\}$, of size $a_i+b$, and the other branches are unchanged. So $w_r=\kappa_i\,w_{v_i}(A_i\cup B\cup\{uv\},uv)+\tau_i$, where $\kappa_i,\tau_i$ belong to $a_i+b$ in place of $b$ and to $P_i$. By induction the sum of $w_{v_i}$ over the $a_ib$ pairs $u,v$ is $a_i^2$. Hence \eqref{eq:Dp} is the identity
+\begin{equation}\tag{D}\label{eq:D}
+b\,x+\sum_i\bigl(\kappa_ia_i^2+\tau_ia_ib\bigr)=a^2 .
+\end{equation}
+To prove it, use $\sum_ia_i=a-1=M-b$ and Lemma \ref{lem:exp}: $\sum_ia_ip_i=M(p-1)$, $\sum_ia_iq_i=Mq-p$ and $\sum_ia_i^2q_i=(M-b)p-M(p-1)=M-bp$. This gives
+\begin{align*}
+\sum_i\kappa_ia_i^2&=\frac{m^2}M(M-bp)=m^2-\frac{m^2b}M\,p,\\
+\sum_i\tau_ia_ib&=-\frac{b(M-b)}2+\frac{mb}M\Bigl[M(p-1)-\frac{M-bp}2-\frac{b(Mq-p)}2\Bigr]\\
+&=-\frac{b(M-b)}2-\frac{3mb}2+\frac{mb}M(M+b)\,p-\frac{mb^2}2\,q,\\
+b\,x&=\frac{b(b-1)}2-\frac{mb}M(b-1)\,p+\frac{mb^2}2\,q .
+\end{align*}
+The terms with $q$ cancel. The coefficient of $p$ in the sum is $\frac{mb}M(-m+M+b-b+1)=0$. What remains is $m^2-\frac{3mb}2+\frac b2(2b-1-M)=m^2-2mb+b^2=(m-b)^2=a^2$.
+\end{proof}
+
+\begin{corollary}\label{cor:avg}
+For a tree $T$ with $m$ vertices let $w(T,e)=\frac1m\sum_rw_r(T,e)$, the mean over all vertices $r$ of $T$. Then $w(T,e)>0$, $\sum_{e\in T}w(T,e)=m(m-1)/2$, and for disjoint trees $A$, $B$ with $a$ and $b$ vertices
+\[\sum_{u\in V(A),\,v\in V(B)}w(A\cup B\cup\{uv\},uv)=\frac{a\cdot a^2+b\cdot b^2}{a+b}=a^2-ab+b^2 .\]
+\end{corollary}
+
+\section{Several trees: factors that depend on the sizes}\label{sec:sizes}
+\paragraph{Symmetric functions.} For numbers $\ell_1,\dots,\ell_d$ let $e_k$ be their $k$-th elementary symmetric polynomial, and let $e_k^{(i)}$ and $e_k^{(ij)}$ be the same without $\ell_i$, and without $\ell_i$ and $\ell_j$. Then, for $k\ge0$,
+\begin{gather}
+\sum_i\ell_ie_k^{(i)}=(k+1)e_{k+1},\qquad \sum_i\ell_i^2e_k^{(i)}=e_1e_{k+1}-(k+2)e_{k+2},\qquad \sum_ie_k^{(i)}=(d-k)e_k,\label{eq:n1}\\
+\sum_{i<j}\ell_i\ell_je_k^{(ij)}=\tbinom{k+2}2e_{k+2},\qquad \sum_{i<j}(\ell_i^2+\ell_j^2)e_k^{(ij)}=(d-1-k)\bigl(e_1e_{k+1}-(k+2)e_{k+2}\bigr).\label{eq:n2}
+\end{gather}
+The first, third and fourth count how often each product of distinct $\ell$'s occurs. The second follows from the first and $\ell_ie_k^{(i)}=e_{k+1}-e_{k+1}^{(i)}$. The fifth sum is $\sum_i\ell_i^2\sum_{j\ne i}e_k^{(ij)}=(d-1-k)\sum_i\ell_i^2e_k^{(i)}$.
+
+\paragraph{The coefficients.} Fix $2\le s\le n$ and let $N=n-s+1$. Define $b_r$ and $c_r$ for $r\ge0$ by
+\begin{equation}\label{eq:bc}
+\sum_{r\ge0}b_r\frac{t^r}{r!}=B(t)=\frac{e^{2nt}(1-t)^N}{(1-2t)^2},\qquad c_r=(s+1+r)\,b_r-2rn\,b_{r-1},
+\end{equation}
+with $c_0=(s+1)b_0$, and put, for $0\le k\le s-2$,
+\[A_k=(k+1)!\;b_{s-2-k},\qquad C_k=k!\;c_{s-2-k} .\]
+
+\begin{lemma}\label{lem:coef}
+(a) $b_r>0$ and $c_r>0$ for $0\le r\le s-2$, so all $A_k$ and $C_k$ are positive.\\
+(b) $b_{r+1}=(N+r)b_r+2c_r-2rc_{r-1}$ for all $r\ge0$, where the last term is absent for $r=0$.
+\end{lemma}
+\begin{proof}
+(a) Let $H(t)=e^{2nt}(1-t)^N=\sum h_rt^r/r!$. From $(1-t)H'=(2n(1-t)-N)H$ and $2n-N=n+s-1$ we get $h_0=1$, $h_1=n+s-1$ and
+\[h_{r+1}=(n+s-1+r)h_r-2rn\,h_{r-1}\qquad(r\ge1).\]
+By induction $h_r\ge nh_{r-1}>0$ for $1\le r\le s$: this is true for $r=1$, and if it holds for some $r\le s-1$, then $h_{r+1}\ge(n+s-1+r-2r)h_r\ge nh_r$. Since $B=H\cdot(1-2t)^{-2}$ and the last factor has positive coefficients, $b_r>0$ for $r\le s$. By \eqref{eq:bc} the series $C(t)=\sum c_rt^r/r!$ is $(s+1-2nt)B+tB'$, so
+\[C=\frac{(s+1-2nt)H+tH'}{(1-2t)^2}+\frac{4tH}{(1-2t)^3}.\]
+The coefficient of $t^r/r!$ in the numerator $(s+1-2nt)H+tH'$ is $(s+1+r)h_r-2rnh_{r-1}\ge(s+1-r)h_r>0$ for $r\le s$. So $c_r>0$ for $r\le s$.
+
+(b) In terms of series the claim is $B'=NB+tB'+2C-2tC$. Insert $C$; it becomes
+\[(1-t)(1-2t)B'=\bigl(N+2(1-t)(s+1-2nt)\bigr)B .\]
+Now $B'/B=2n-\frac N{1-t}+\frac4{1-2t}$, and the left side minus the right side, divided by $B$, is
+\[2n(1-t)(1-2t)-N(1-2t)+4(1-t)-N-2(1-t)(s+1)+4nt(1-t)=2(1-t)(n+1-s-N)=0.\]
+\end{proof}
+
+\begin{proposition}\label{prop:sizes}
+There are numbers $I,O>0$, depending only on $n$ and $s$, with the following properties.\\
+(a) Let $m_1,\dots,m_{s-1}$ be positive integers with sum $n$, and let $\xi_i=\sum_{k=0}^{s-2}A_ke_k^{(i)}$, $\eta_i=\sum_{k=0}^{s-2}C_ke_k^{(i)}$ for these numbers. Then
+\begin{equation}\tag{I}\label{eq:I}
+\sum_i\Bigl(\xi_i\frac{m_i(m_i-1)}2+\eta_i(m_i-1)\Bigr)=I .
+\end{equation}
+(b) Let $a_1,\dots,a_s$ be positive integers with sum $n$, and let $\xi_{ij}=\sum_{k=0}^{s-2}A_ke_k^{(ij)}$, $\eta_{ij}=\sum_{k=0}^{s-2}C_ke_k^{(ij)}$. Then
+\begin{equation}\tag{O}\label{eq:O}
+\sum_{i<j}\bigl((a_i^2-a_ia_j+a_j^2)\,\xi_{ij}+a_ia_j\,\eta_{ij}\bigr)=O .
+\end{equation}
+\end{proposition}
+\begin{proof}
+(b) By \eqref{eq:n2} with $d=s$ and $e_1=n$ the left side of \eqref{eq:O} is
+\[\sum_{k=0}^{s-2}\Bigl[A_k(s-1-k)\bigl(ne_{k+1}-(k+2)e_{k+2}\bigr)+(C_k-A_k)\tbinom{k+2}2e_{k+2}\Bigr].\]
+We show that the coefficient of $e_{k+2}$ is zero for $0\le k\le s-2$. With $r=s-2-k$ it is
+\begin{equation}\tag{R1}\label{eq:R1}
+\tbinom{k+2}2C_k-\frac{(k+2)(2s-k-1)}2A_k+r\,n\,A_{k+1}=\frac{(k+2)!}2\bigl[c_r-(s+1+r)b_r+2rn\,b_{r-1}\bigr]=0 ;
+\end{equation}
+for $r=0$ the term with $A_{k+1}$ is absent. The only term left is the one with $e_1$, so $O=(s-1)n^2A_0>0$.
+
+(a) By \eqref{eq:n1} with $d=s-1$ and $e_1=n$ the left side of \eqref{eq:I} is
+\[\sum_{k=0}^{s-2}\Bigl[\frac{A_k}2\bigl((n-k-1)e_{k+1}-(k+2)e_{k+2}\bigr)+C_k\bigl((k+1)e_{k+1}-(s-1-k)e_k\bigr)\Bigr].\]
+Here $e_s=0$, because there are only $s-1$ numbers. For $2\le j\le s-1$ let $r=s-1-j$. The coefficient of $e_j$ is
+\begin{equation}\tag{R2}\label{eq:R2}
+\frac{n-j}2A_{j-1}-\frac j2A_{j-2}+jC_{j-1}-r\,C_j=\frac{j!}2\bigl[(N+r)b_r-b_{r+1}+2c_r-2rc_{r-1}\bigr]=0
+\end{equation}
+by Lemma \ref{lem:coef}, since $n-j=N+r$; for $r=0$ the term with $C_j$ is absent. What remains are the terms with $e_0=1$ and $e_1=n$. So the left side is a constant, namely
+\begin{equation}\label{eq:Ival}
+I=n\Bigl(\frac{n-1}2A_0+C_0-(s-2)C_1\Bigr)-(s-1)C_0
+\end{equation}
+(without the term $C_1$ if $s=2$). It is positive, because $\xi_i,\eta_i>0$ and some $m_i$ is at least 2, as $s-1<n$.
+\end{proof}
+
+\section{End of the proof}\label{sec:end}
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+Let $\psi\in\cF_{s-1}(K_n)$ have the components $T_1,\dots,T_{s-1}$ with $m_1,\dots,m_{s-1}$ vertices. For an edge $e$ of $T_i$ put
+\begin{equation}\label{eq:f}
+f(\psi\sm e,\psi)=\xi_i\,w(T_i,e)+\eta_i>0 ,
+\end{equation}
+with $w$ from Corollary \ref{cor:avg} and $\xi_i,\eta_i$ from Proposition \ref{prop:sizes}. The forests $\psi\sm e$ are exactly the members of $\cF_s(K_n)$ that are contained in $\psi$. By Corollary \ref{cor:avg} the edges of $T_i$ contribute $\xi_im_i(m_i-1)/2+\eta_i(m_i-1)$, and \eqref{eq:I} gives the sum $I$.
+
+Let $\varphi\in\cF_s(K_n)$ have the components $S_1,\dots,S_s$ with $a_1,\dots,a_s$ vertices. The members of $\cF_{s-1}(K_n)$ that contain $\varphi$ are the forests $\varphi\cup\{uv\}$ with $u\in S_i$, $v\in S_j$, $i\ne j$. For fixed $i<j$ the other components of $\varphi\cup\{uv\}$ do not depend on $u$ and $v$, so the factors in \eqref{eq:f} are $\xi_{ij}$ and $\eta_{ij}$. By Corollary \ref{cor:avg} the $a_ia_j$ pairs $u,v$ contribute $(a_i^2-a_ia_j+a_j^2)\xi_{ij}+a_ia_j\eta_{ij}$, and \eqref{eq:O} gives the sum $O$. This proves \eqref{eq:flow}. Adding up the flow on both sides, we get
+\begin{equation}\label{eq:total}
+I\,F_{s-1}(K_n)=O\,F_s(K_n).
+\end{equation}
+
+\emph{Conjecture 5.10.} The weights $f/(O\,F_s(K_n))$ are positive and have the sums $1/F_s(K_n)$ on $\cF_s(K_n)$ and, by \eqref{eq:total}, $1/F_{s-1}(K_n)$ on $\cF_{s-1}(K_n)$. If $S\subseteq\cF_s(K_n)$, then the whole weight $|S|/F_s(K_n)$ at $S$ lies on edges to $N(S)$, so it is at most $|N(S)|/F_{s-1}(K_n)$.
+
+\emph{Conjecture 5.8.} Let $G$ be a simple connected graph on the $n$ vertices of $K_n$. The flow out of $\cF_{s-1}(G)$ is $I\,F_{s-1}(G)$. It goes to forests contained in members of $\cF_{s-1}(G)$, hence to $\cF_s(G)$, and $\cF_s(G)$ receives $O\,F_s(G)$ in all. So $I\,F_{s-1}(G)\le O\,F_s(G)$, and with \eqref{eq:total}
+\[\frac{F_s(G)}{F_{s-1}(G)}\ge\frac IO=\frac{F_s(K_n)}{F_{s-1}(K_n)} ;\]
+the denominators are positive because $G$ is connected. Now let $G\ne K_n$, and let $x,y$ be two vertices that are not adjacent in $G$. Take a spanning tree of $G$ and delete one edge of its path from $x$ to $y$ and $s-2$ further edges. The result is some $\varphi\in\cF_s(G)$ in which $x$ and $y$ are not connected. Then $\varphi\cup\{xy\}\in\cF_{s-1}(K_n)$ is not a forest of $G$, and it sends a positive amount to $\varphi$. So the inequality is strict.
+
+\emph{Conjecture 5.7.} Multiply the inequalities of Conjecture 5.8 for $2,3,\dots,s$; all factors are positive.
+\end{proof}
+
+Summing Conjecture 5.7 over $s$ gives another proof of Theorem 1.2 of \cite{BC}. Connectedness of $G$ was used only for the denominators and for strictness: $F_s(G)F_{s-1}(K_n)\ge F_s(K_n)F_{s-1}(G)$ holds for all simple graphs on $n$ vertices. Simplicity is needed: for two vertices joined by two parallel edges $F_2/F_1=1/2$, while $F_2(K_2)/F_1(K_2)=1$.
+
+\begin{proof}[Proof of Corollary \ref{cor:chain}]
+(a) Start with the empty forest $\varphi_0$. If $\varphi_m=\varphi$ has been chosen and $m\le n-2$, let $s=n-m$ and choose $\varphi_{m+1}=\psi\supset\varphi$ with probability $f(\varphi,\psi)/O$, for the weights that belong to $s$. If $\varphi_m$ is uniform on $\cF_s(K_n)$, then each $\psi$ has the probability $\sum_{\varphi\subset\psi}f(\varphi,\psi)/(O\,F_s(K_n))=I/(O\,F_s(K_n))=1/F_{s-1}(K_n)$ by \eqref{eq:total}.
+
+(b) The law of $\RF(n,p)$ gives a forest with $m$ edges the probability proportional to $\beta^m$, where $\beta=p/(1-p)$. So its number of edges $L_p$ has $\Prob(L_p=m)$ proportional to $g_m\beta^m$, where $g_m=F_{n-m}(K_n)$, and given $L_p=m$ the forest is uniform. If $p<p'$, then $\Prob(L_{p'}=m)/\Prob(L_p=m)$ is increasing in $m$. Hence $\Prob(L_{p'}\ge m)\ge\Prob(L_p\ge m)$ for all $m$, and there are random variables $L\le L'$ with the laws of $L_p$ and $L_{p'}$. Choose them independently of the sequence in (a). Then $\varphi_L\subseteq\varphi_{L'}$ is the coupling.
+
+(c) The sequence in (a) contains at most one member of $\mathcal A$. The expected number of members of $\mathcal A$ in it is $\sum_s|\mathcal A\cap\cF_s(K_n)|/F_s(K_n)$.
+\end{proof}
+
+\section{An example: trees and forests with two components}
+For $s=2$ we have $A_0=b_0=1$ and $C_0=c_0=3$, so $f=w+3$, $O=n^2$ and $I=\frac12(n-1)(n+6)$. Hence
+\[\frac{F_2(G)}{T(G)}\ \ge\ \frac{F_2(K_n)}{T(K_n)}=\frac{(n-1)(n+6)}{2n^2}.\]
+For $n=4$ there are $16$ trees, namely $4$ stars and $12$ paths, and $15$ forests with two components. Here $I=15$ and $O=16$. Figure \ref{fig:one} shows the weights $w$. For instance, a path with three vertices and an isolated vertex can be extended in three ways, to one star and to two paths in which the added edge is an end edge; it receives $(2+3)+2(\frac52+3)=16$. Two disjoint edges can be extended in four ways, always to a path with the added edge in the middle; they receive $4(1+3)=16$. For the cycle $C_4$ the numbers $F_1,\dots,F_4$ are $4,6,4,1$, and for $K_4$ they are $16,15,6,1$; the ratios $\frac64,\frac46,\frac14$ exceed $\frac{15}{16},\frac6{15},\frac16$.
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[scale=0.9,v/.style={circle,draw,fill=blue!12,inner sep=1.5pt,minimum size=8pt},l/.style={font=\small}]
+\node[v] (c) at (0,0) {}; \node[v] (c1) at (90:1.15) {}; \node[v] (c2) at (210:1.15) {}; \node[v] (c3) at (330:1.15) {};
+\draw[thick] (c)-- node[l,right] {$2$} (c1); \draw[thick] (c)-- node[l,above left=-2pt] {$2$} (c2); \draw[thick] (c)-- node[l,above right=-2pt] {$2$} (c3);
+\begin{scope}[shift={(3.6,0.1)}]
+\node[v] (p1) at (0,0) {}; \node[v] (p2) at (1.4,0) {}; \node[v] (p3) at (2.8,0) {}; \node[v] (p4) at (4.2,0) {};
+\draw[thick] (p1)-- node[l,above] {$\frac52$} (p2); \draw[thick] (p2)-- node[l,above] {$1$} (p3); \draw[thick] (p3)-- node[l,above] {$\frac52$} (p4);
+\end{scope}
+\end{tikzpicture}
+\caption{The weights $w(T,e)$ for the two kinds of trees with four vertices. Their sum is $6=\frac{4\cdot3}2$ in each tree.}\label{fig:one}
+\end{figure}
+
+\section{The proof in Lean}\label{sec:lean}
+The three conjectures are also proved in Lean 4 with its library Mathlib (version 4.36.0 of both), in the folder \prog{lean}. The proof has no unproved step and uses only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound}.
+
+\paragraph{What Lean checks.} The theorems \prog{ForestRatio.conjecture57}, \prog{conjecture58} and \prog{conjecture510} are the three conjectures as stated in \cite{BC}, for every finite vertex set; the file \prog{ForestRatio.lean} writes them out. Conjecture 5.10 is stated for subsets of either side. The theorem \prog{exists\_weights} gives the weights with the sums $1/F_s(K_n)$ and $1/F_{s-1}(K_n)$, positive exactly on the pairs $\varphi\subset\psi$. The theorem \prog{numForests\_mul\_le} is the inequality without connectedness.
+
+\paragraph{What Lean does not check.} Corollary \ref{cor:chain}, the formula for $s=2$ in the example, and that these statements are the ones of \cite{BC}. For the last point a reader has to compare the definitions of spanning forest, $F_s$ and normalized matching, about ten lines, with the text; \prog{lean/README.md} shows them.
+
+\paragraph{The route} is that of this text. The mean $\E P(Z)$ appears as the linear map $t^k\mapsto k!/M^k$ on polynomials, the numbers $b_r$ are defined by recurrences instead of a series, and the mean over the roots is a sum over pairs of a root and an edge.
+
+\section{Checks, credit and use of AI}\label{sec:status}
+\paragraph{Programs.} The proof does not depend on a computer calculation. The programs in the folder \prog{checks} test it in exact arithmetic; \prog{python run\_all.py} runs all of them in less than a minute. \prog{identities.py} tests every numbered identity and bound of Sections \ref{sec:tree} and \ref{sec:sizes} for many sizes. \prog{flow.py} builds the flow on all labelled forests of $K_n$ for $n\le7$ and checks \eqref{eq:Sp}, \eqref{eq:Dp}, \eqref{eq:flow}, positivity and the example. \prog{graphs.py} uses only the definition of $F_s$ and checks Conjectures 5.7 and 5.8 for all connected graphs with at most 7 vertices. \prog{matching.py} uses only the definition of the normalized matching property and checks it for $n\le7$ with a maximum flow; the control, the graph of five triangles with a common edge from \cite{BC}, fails it.
+
+\paragraph{Credit.} The conjectures, the reformulation with weights and the step from 5.10 to 5.8 are due to Bencs and Csikv\'ari \cite{BC}. The question on couplings is due to Martin and Yeo \cite{MY}.
+
+\paragraph{Use of AI.} The proofs, the programs, the Lean files and this text were produced with Anthropic's Claude Opus 5.6, directed by Ignacio Bol\'ivar Centeno. Two AI agents of the same model that had not found the proof checked it line by line. The first one read an earlier form of this text, without part (b) of Corollary \ref{cor:chain}; the second one read this text, with all parts of the corollary. The statements in Lean were compared with \cite{BC} by AI agents too. No human expert has refereed the proof or this text.
+
+\paragraph{Licence.} Text: CC BY 4.0. Programs and Lean files: Apache 2.0.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\footnotesize
+\bibitem{BC} F.~Bencs, P.~Csikv\'ari, An inequality for the number of independent sets of matroids with an application to the forest-tree ratio of graphs, \href{https://arxiv.org/abs/2609.18611}{arXiv:2609.18611v1}, 2026.
+\bibitem{Easo} P.~Easo, The wired arboreal gas on regular trees, \href{https://arxiv.org/abs/2108.04335}{arXiv:2108.04335v1}, 2021.
+\bibitem{HH} N.~Halberstam, T.~Hutchcroft, Uniqueness of the infinite tree in low-dimensional random forests, Probab.\ Math.\ Phys.\ 5 (2024) 1185-1216, \href{https://doi.org/10.2140/pmp.2024.5.1185}{doi:10.2140/pmp.2024.5.1185}; quoted from \href{https://arxiv.org/abs/2302.12224}{arXiv:2302.12224v1}.
+\bibitem{LeJan} Y.~Le Jan, Sampling biased spanning forests through marked vertices, \href{https://arxiv.org/abs/2504.21098}{arXiv:2504.21098v6}, 2026.
+\bibitem{MY} J.~B.~Martin, D.~Yeo, Critical random forests, ALEA Lat.\ Am.\ J.\ Probab.\ Math.\ Stat.\ 15 (2018) 913-960, \href{https://doi.org/10.30757/ALEA.v15-35}{doi:10.30757/ALEA.v15-35}; quoted from \href{https://arxiv.org/abs/1709.07514}{arXiv:1709.07514v2}.
+\end{thebibliography}
+\end{document}
