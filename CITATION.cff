@@ -5,6 +5,7 @@ authors:
   - family-names: "Bolívar Centeno"
     given-names: "Ignacio"
 date-released: 2026-12-26
+doi: 10.5281/zenodo.25662820
 repository-code: "https://github.com/IgnacioBolivarCenteno/spanning-forest-ratios"
 license:
   - CC-BY-4.0
